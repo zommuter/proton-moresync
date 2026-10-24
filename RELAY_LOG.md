@@ -96,3 +96,7 @@ reviewer: ledger-only window (archive + tag-first lane migration) verified clean
 ## 2026-10-24 18:16 -- handoff (claude-opus-5, fable-standin, relay-loop)
 
 handoff C1-C4: docs refreshed (contract pointer v6->v26, 2 unrecorded ARCHITECTURE decisions, Radicale CLI in README), all 3 untagged TODO items settled (unpromoted-scan now 0), ckpt-tag migration id:451b promoted as [INPUT - access], Phase 3 write gate mechanized as a verified green guard, 5 @manual BDD scenarios, 2 REVIEW_ME boxes [id:96d7,e436,451b]
+
+## 2026-10-24 18:41 -- reviewer (claude-opus-5, fable-standin, relay-loop)
+
+review: handoff C1-C4 window verified clean (make test 23/23 green, 0 skips; BDD tier NOT RUN -- 10 @manual scenarios, no runner); gaming-scan/lint/cross-ledger clean, pointer v26 current; no closes in window; corrected id:451b's whole-namespace done-check (counted refs/relay/ckpt/*, already 1-not-0 before the migration) and boxed the write-gate's cmd/spike scope gap; routine_open=0 (both open items are owner lanes) [id:451b]
