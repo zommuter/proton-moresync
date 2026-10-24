@@ -34,3 +34,5 @@ user 2026-06-13 (neutralize-but-keep; dot-only/whitespace-only UIDs collapse to
   rehearsal harness", so opening the gate is a visible reviewed act. If you would
   rather the gate open by flipping an allow-list inside the test, say so — that is
   a different trade (quieter diff, easier to flip by accident).
+
+- [ ] **86 persisting relay-doctor findings present (not re-boxed); revisit when convenient** -- updated 2026-10-24; ids: id:ddb9, id:95b7, id:2b9b, id:0eb9, id:0d9d, id:2b4b, id:daf6, id:ba95, id:8a76, id:1710, id:3801, id:cc88, id:6d7e, id:34b7, id:26ed, id:a46d, id:678e; 72 without an id; see them in full: `~/.claude/skills/relay/scripts/relay-doctor.sh "$(pwd)"` (review.md 4b, owner-ratified 2026-10-08, decision 33) <!-- relay-doctor-persisting -->
