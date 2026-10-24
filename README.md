@@ -68,6 +68,25 @@ unattended run fail loud — e.g. `--max-skip-rate 0.05` exits non-zero (so the
 systemd timer alerts) if more than 5% of objects were skipped. The default `1.0`
 never trips.
 
+## Read-only live view (CardDAV / CalDAV)
+
+The backup tree can be served read-only to any CardDAV/CalDAV client (DAVx5,
+Thunderbird, Evolution) via Radicale. Generate a Radicale collection root that
+references the backup tree:
+
+```sh
+./backup gen-radicale-collections \
+  --backup-dir ~/proton-backup \
+  --collection-root ~/.local/share/radicale/collections
+```
+
+The collection root is a **separate** directory: Radicale's `.Radicale.props` markers
+are never written into the backup tree, so the backup history stays free of server state
+and the `.vcf`/`.ics` files stay vanilla. Radicale runs as its own service — the backup
+timer opens no port and starts no daemon. Setup steps and the read-only-localhost
+`radicale.conf` snippet are in
+[the runbook](docs/proton-backup-runbook.md#phase-2--read-only-live-view-via-radicale-carddav--caldav).
+
 ## Scheduled daily backups
 
 A systemd user timer is included under `systemd/`. Install with:

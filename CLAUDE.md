@@ -12,22 +12,46 @@ See `ARCHITECTURE.md` for design decisions (with rationale + rejected alternativ
 go build -o backup ./cmd/backup   # build the CLI
 go test ./...                      # run the test suite (pure-logic helpers; no network)
 go vet ./...                       # static checks
+make test                          # CI-grade entry point = go vet ./... && go test ./...
 make build                         # = go build -o backup ./cmd/backup
 make install                       # install systemd user units + env file
 make enable                        # start the daily backup timer
+make disable / make uninstall      # stop the timer / remove the units
 ```
+
+`make test` is the definition-of-done check; `tests/`-style harnesses do not exist
+here, the Go test files in `cmd/backup/` are the whole suite.
 
 The only built binary is `./backup` (from `cmd/backup`). `cmd/spike` is the original
 decrypt proof-of-concept, kept for reference; it is not part of the shipped product.
+
+### CLI surface
+
+```sh
+./backup --output-dir ~/proton-backup [--max-skip-rate 0.05]
+./backup gen-radicale-collections <args>   # Phase 2: emit a Radicale collection root
+```
+
+`gen-radicale-collections` is dispatched by a bare `os.Args[1]` comparison in
+`cmd/backup/main.go` BEFORE `flag.Parse()`, so it takes its own argument list and the
+top-level flags do not apply to it. Add any further sub-command the same way, or the
+flag package will reject the sub-command name as an unknown argument.
 
 ## Testing
 
 Tests are plain Go (`go test ./...`), stdlib + testify-free. They cover the pure-logic
 helpers that need no Proton account, keyring, or network:
 
-- `sanitize` (filename safety — path traversal, reserved chars, empty UID)
-- `vcardUID` / `icsUID` (UID extraction with fallback)
-- `wrapVCalendar` (VCALENDAR envelope idempotence + VEVENT wrapping)
+- `sanitize` (filename safety — path traversal, reserved chars, empty UID) —
+  `sanitize_test.go`
+- `vcardUID` / `icsUID` (UID extraction with fallback) — `uid_test.go`
+- `wrapVCalendar` (VCALENDAR envelope idempotence + VEVENT wrapping) — `wrap_test.go`
+- the skip log / `--max-skip-rate` gate (`skiplog.go`) — `skiplog_test.go`
+- the Radicale collection generator (`radicale.go`) — `radicale_test.go`, including the
+  invariant that the canonical backup tree stays byte-unchanged and the collection root
+  is a separate directory
+- `make test` existence itself — `makefile_test.go` asserts the Makefile keeps a `test`
+  target, so removing it fails the suite rather than silently removing CI
 
 Network/crypto/keyring paths (`connect`, `unlockKeys`, `backupContacts`,
 `backupCalendars`, `secrets.go`) are NOT unit-tested — they require a live Proton
@@ -49,6 +73,14 @@ and the `@manual` scenarios in BDD (see `features/`).
   removing it breaks the build.
 - **Session 9101 (locked scope)** after refresh is handled by purge + fresh-login retry
   in `main.go`; do not treat it as fatal.
+- **Radicale `.Radicale.props` markers never go in the backup tree** (`radicale.go`).
+  The generator writes a SEPARATE collection root that references the backup tree; the
+  git-versioned canonical tree must stay byte-identical, and `radicale_test.go` pins
+  both halves. A generator that writes into the backup tree would commit server state
+  into the user's backup history.
+- **The backup timer must not serve anything.** `proton-backup.service` opens no port and
+  starts no daemon; Radicale runs as its own service if the user wants it. Do not chain
+  one off the other.
 - **OS / tooling**: Manjaro — `pamac`, never `pacman -S`. Go toolchain is system-wide
   (no `uv`; `uv` is for Python repos only). ISO-8601 dates, 24h, SI, de_CH context.
 
@@ -82,12 +114,18 @@ calendar/<cal-id>/<uid>.ics           # vanilla RFC 5545
 
 ## Phases
 
-| Phase | Status | Description |
-|-------|--------|-------------|
-| Spike | **done** | Contact + calendar decrypt both TURNKEY. Calendar key-unwrap turnkey. Session persisted. |
-| 1 | **done** | Read-only backup — full fetch+decrypt to versioned tree |
-| 2 | deferred | Read-only live view via Radicale/vdirsyncer/DAVx5 |
-| 3 | north star | Two-way sync; gated on rehearsal round-trip against test account; contacts-write before calendar-write |
+Phase status is NOT restated here — it is mutable and drifted once already (this file
+said Phase 2 "deferred" while the Radicale adapter had shipped). The single source is
+the `## Phasing` table in `ARCHITECTURE.md`, with its gate rationale; open work lives in
+`ROADMAP.md` / `TODO.md`. What is durable, and what you must not undo:
+
+- Phase 3 (two-way sync) is **build-gated**, not merely unscheduled. No write path is
+  implemented until the rehearsal harness of
+  `docs/meeting-notes/2026-06-15-1707-phase3-rehearsal-harness.md` is green against a
+  throwaway account. Do not add a write/PUT/PATCH call to Proton in any item that is not
+  explicitly that harness.
+- Phase 2 serves the backup tree read-only; the serving step is a manual runbook action,
+  never started by `proton-backup.service`.
 
 ## Key dependencies
 
@@ -117,7 +155,7 @@ calendar/<cal-id>/<uid>.ics           # vanilla RFC 5545
 
 `docs/meeting-notes/2026-05-29-1313-proton-moresync-scope-codereuse.md`
 
-## Relay contract <!-- relay-executor contract v6 -->
+## Relay contract <!-- relay-executor contract v26 -->
 
 This repo is managed by a reviewer/executor relay. Load `/relay executor` before
 working on any item, then follow its rules exactly.

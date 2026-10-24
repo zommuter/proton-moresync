@@ -104,6 +104,48 @@ address keyring.
 **Rejected.** Patching/forking go-proton-api for this one method — heavier than a
 ~30-line local helper and adds a fork to maintain.
 
+## Partial backups are observable, not fatal (id:0dfb)
+
+**Decision.** An object that fails to decrypt or verify is SKIPPED, recorded in
+`.meta/skipped.json` (`{total, entries:[{kind,id,reason}]}`), and the run continues.
+The manifest is REMOVED on a clean run, so its mere presence means "the last backup was
+partial". `--max-skip-rate F` turns the skip fraction into an exit code; the default
+`1.0` is advisory and never trips. See `cmd/backup/skiplog.go`.
+
+**Rationale.** A key rotation can make a handful of old objects undecryptable forever.
+Aborting the whole backup on the first such object would mean no backup at all, while
+skipping silently would mean a backup that LOOKS complete. The presence-means-partial
+file keeps "degraded" distinguishable from "fine" without a log scrape, and the rate
+flag lets an unattended timer choose its own threshold for alerting.
+
+**Rejected.** (a) Fail the run on any skip — a single stale object would permanently
+break the daily timer. (b) Count skips only in stdout — the systemd timer would have to
+parse log text, and a clean run would leave no evidence either way. (c) Default
+`--max-skip-rate` to something strict — a tool whose default breaks on first key
+rotation gets disabled by its user, so the strictness is opt-in.
+
+## Phase 2 serving: a SEPARATE Radicale collection root (id:6aad)
+
+**Decision.** `gen-radicale-collections` writes a second directory tree that REFERENCES
+the backup tree: one address-book collection for `contacts/`, one calendar collection per
+`calendar/<cal-id>/`, with the `.Radicale.props` markers living in that collection root
+only. The canonical git-versioned backup tree stays byte-unchanged. Radicale is served
+read-only on localhost from its own service; the backup timer opens no port and starts no
+daemon. See `docs/meeting-notes/2026-06-15-1623-phase2-readonly-live-view.md`.
+
+**Rationale.** The output contract above promises a standards-only tree whose history is
+the user's backup. Server-private bookkeeping in that tree would be committed into the
+backup history and would make the files non-vanilla, which is the thing the output
+contract exists to prevent. A referencing root keeps server state entirely outside the
+artifact being preserved, and keeps "serving" a separate failure domain from "backing
+up". `radicale_test.go` pins both invariants.
+
+**Rejected.** (a) Writing `.Radicale.props` into the backup tree and treating the
+standards-only contract as tolerating server-private markers — rejected in favour of the
+separate referencing root. (b) vdirsyncer as the Phase 2 serving path — reclassified to
+Phase 3, since it is a two-way sync tool and Phase 2 is read-only by definition; DAVx5
+is a consumer client, not part of this repo.
+
 ## QR-login / session-fork: deferred, adoption-gated
 
 **Decision.** The QR / session-fork login flow (`auth/v4/sessions/forks`) is
