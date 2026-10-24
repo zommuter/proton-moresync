@@ -92,3 +92,7 @@ Review: quiet window (1 apex ledger chore); 21/21 green (0 skips), gaming/lint/d
 ## 2026-07-11 13:20 — reviewer (claude-opus-4-8, fable-standin, relay-loop)
 
 reviewer: ledger-only window (archive + tag-first lane migration) verified clean — tests green, gaming-scan/roadmap-lint/relay-doctor clean, pointer v6 current; routine_open=0
+
+## 2026-10-24 18:16 -- handoff (claude-opus-5, fable-standin, relay-loop)
+
+handoff C1-C4: docs refreshed (contract pointer v6->v26, 2 unrecorded ARCHITECTURE decisions, Radicale CLI in README), all 3 untagged TODO items settled (unpromoted-scan now 0), ckpt-tag migration id:451b promoted as [INPUT - access], Phase 3 write gate mechanized as a verified green guard, 5 @manual BDD scenarios, 2 REVIEW_ME boxes [id:96d7,e436,451b]
