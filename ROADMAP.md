@@ -4,9 +4,16 @@ Executor-facing task spec. Each item is sized for ONE Sonnet session. Items are
 the single source of truth — TODO.md carries only a summary line. Executors tick
 checkboxes; only the reviewer adds, removes, or re-scopes items.
 
-Tests live in `cmd/backup/*_test.go` (package `main`). Run with `go test ./...`.
-The `[ROUTINE]` items below already have FAILING tests committed (C3) — an executor
-is done when its item's tests go green plus a refactor pass, nothing else.
+Tests live in `cmd/backup/*_test.go` (package `main`). Run with `make test`
+(= `go vet ./...` + `go test ./...`). A `[ROUTINE]` item here has FAILING tests
+committed (C3) — an executor is done when its item's tests go green plus a refactor
+pass, nothing else.
+
+There are currently NO `[ROUTINE]` items, so there is no C3 red spec to write: every
+open item below is on an owner lane (`[INPUT - …]`), and the only code-shaped work the
+repo has left -- the Phase 3 write path -- is build-gated behind a throwaway test
+account (ARCHITECTURE.md "Gate spec"; TODO id:e436, parked `@owner-gated`). Writing a
+red Go test for it now would pin an interface nobody may implement until the gate opens.
 
 ## Items
 
@@ -18,6 +25,36 @@ is done when its item's tests go green plus a refactor pass, nothing else.
     `Independent` fork, plus AES-GCM payload decrypt under `sk` → `keyPassword`
     verified or refuted. No production code before the probe result. Gated on a
     first external user (TODO id:96d7).
+
+- [ ] [INPUT - access] @manual Migrate the 14 legacy checkpoint tags into `refs/relay/ckpt` (inbound routed:b32c from dotclaude-skills id:8206) <!-- id:451b -->
+  - **Why human-run**: every step is a ref write or a remote push, and relay children
+    never push. The `github` remote is PUBLIC, so `ckpt-migrate.sh` REFUSES it by design
+    (`lib-private-remote.sh`: a remote that cannot be proven private is treated as
+    public, and a public remote's clones are not ours to rewrite). Deleting its
+    checkpoint tags is an owner action, fleet-approved 2026-10-01.
+  - **Measured state (2026-10-24, this worktree)**: 14 tags under `refs/tags/relay-ckpt-*`
+    locally, 0 refs under `refs/relay/ckpt/`; both remotes carry the same 14
+    (`git ls-remote --tags <remote>` lists 28 lines each, annotated tags emitting a
+    `^{}` line apiece). `origin` is `fievel:src/proton-moresync.git` (private);
+    `github` is `git@github.com:Zommuter/proton-moresync.git` (public).
+  - **Steps**:
+    1. `~/.claude/skills/relay/scripts/ckpt-migrate.sh <repo> ` — dry run, writes
+       nothing. Exit 3 means a name exists in both namespaces with different objects:
+       stop, nothing is guessed.
+    2. `~/.claude/skills/relay/scripts/ckpt-migrate.sh <repo> --apply --remote origin`
+       — moves the local refs and the private fievel remote.
+    3. For `github`, check every name matches
+       `^refs/tags/(relay|fable)-ckpt-[0-9]{8}-[0-9]{4}(-[0-9]+)?$` FIRST, then
+       `git push github --delete <tags>`.
+  - **Acceptance**: `git describe --tags` reports a release-shaped name (or nothing),
+    never a checkpoint; the checkpoint history is still readable under
+    `refs/relay/ckpt/` (relay readers handle both namespaces, so nothing breaks either
+    way — this is describe/tag-listing hygiene, never a correctness fix).
+  - **Done-check**:
+    `git for-each-ref 'refs/tags/relay-ckpt-*' 'refs/tags/fable-ckpt-*'` prints nothing,
+    `git for-each-ref 'refs/relay/ckpt/*' | wc -l` prints 14, and
+    `git ls-remote --tags origin | grep -cE 'refs/tags/(relay|fable)-ckpt-'` and the same
+    for `github` both print 0 (grep exits 1 on no match, which is the pass).
 
 ## Regression coverage (no open item)
 
