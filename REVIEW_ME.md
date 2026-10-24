@@ -3,6 +3,34 @@
 Judgment calls encoded in red tests — confirm or correct the interpretation.
 Max ~10 open boxes; the reviewer prunes resolved ones each review turn.
 
-_No open items. The two id:0ad0 sanitize judgment calls were confirmed by the
+Resolved earlier: the two id:0ad0 sanitize judgment calls were confirmed by the
 user 2026-06-13 (neutralize-but-keep; dot-only/whitespace-only UIDs collapse to
-`unknown`) and have been pruned — the implementation and tests are green and match._
+`unknown`) and have been pruned — the implementation and tests are green and match.
+
+- [ ] **Did I park the right two items, and is `@owner-gated` the right shape?**
+  Handoff 2026-10-24 had to settle three untagged TODO items, and two of them it
+  PARKED rather than laned: id:96d7 (QR-login spike, reopen trigger "a first
+  external user") and id:e436 (Phase 3 write path, reopen trigger "a throwaway
+  test account"). The judgment: both triggers are events only you can declare, so
+  neither is an `[INPUT - decision]` question anyone can answer today, and leaving
+  them untagged would have re-classified this repo as `handoff` every round
+  forever. The cost of the call: a parked item is invisible to the relay's
+  backlog scans by design, so if you were treating either as live near-term work,
+  parking is wrong and it will now sit silent. Say the word and either becomes
+  `[INPUT - decision]` with the concrete question written in.
+
+- [ ] **Is `cmd/backup/writegate_test.go` enforcing your gate or freezing a
+  shape you did not choose?** It is a GREEN guard (nothing was deleted to
+  manufacture a red), so per the handoff rule it needs your confirmation rather
+  than a silent pass. It fails the suite if any non-test file in `cmd/backup`
+  calls a Proton contact/calendar mutation method, which mechanizes
+  ARCHITECTURE.md's prose Phase 3 gate. Two judgment calls inside it:
+  (a) the detector is keyed on verb + Proton domain noun
+  (`Create|Update|Delete|Put|Patch|Post|Import|Upload` × `Contact|Calendar|
+  Event|Label…`), chosen because a verb-only pattern flags `os.Create` and the
+  keyring's `Delete` and would be deleted rather than obeyed — the cost is that a
+  write method named outside that family slips through;
+  (b) the exit protocol is "delete this file in the same commit that lands the
+  rehearsal harness", so opening the gate is a visible reviewed act. If you would
+  rather the gate open by flipping an allow-list inside the test, say so — that is
+  a different trade (quieter diff, easier to flip by accident).

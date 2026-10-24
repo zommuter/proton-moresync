@@ -51,3 +51,49 @@ Feature: Proton contacts + calendar backup CLI
     When I run "./backup --output-dir ~/proton-backup"
     Then the tool prints "session locked — reconnecting with fresh login"
     And it re-derives keys and completes the backup
+
+  @manual
+  Scenario: A partial backup is visible without reading the log
+    Given an account holding at least one object that no current key can decrypt
+    When I run "./backup --output-dir ~/proton-backup"
+    Then the command exits zero
+    And the final line reports a non-zero skipped count
+    And ".meta/skipped.json" exists and names each skipped object with a reason
+    When those objects become decryptable again and I re-run the backup
+    Then ".meta/skipped.json" no longer exists
+    And its absence is what tells me the last backup was complete
+
+  @manual
+  Scenario: A skip rate above the threshold fails the unattended run loudly
+    Given an account where more than 5 percent of objects fail to decrypt
+    When the timer runs "./backup --output-dir ~/proton-backup --max-skip-rate 0.05"
+    Then the command exits non-zero
+    And "systemctl --user status proton-backup.service" shows the unit as failed
+
+  # Phase 2, read-only live view. The generator itself is covered headlessly by
+  # cmd/backup/radicale_test.go; what needs a human is the serving half -- a real
+  # CardDAV/CalDAV client against a running Radicale.
+  @manual
+  Scenario: Generating a Radicale collection root leaves the backup tree untouched
+    Given a successful backup run committed in ~/proton-backup
+    When I run "./backup gen-radicale-collections --backup-dir ~/proton-backup --collection-root ~/.local/share/radicale/collections"
+    Then "git -C ~/proton-backup status --porcelain" shows no changes
+    And no ".Radicale.props" file exists anywhere under ~/proton-backup
+    And the collection root holds one address-book collection for contacts
+    And one calendar collection per calendar id
+
+  @manual
+  Scenario: A CardDAV/CalDAV client reads the backup read-only
+    Given Radicale is running on localhost with the read-only config from the runbook
+    And it is started as its own service, not by proton-backup.service
+    When I add the localhost collection in DAVx5 or Thunderbird
+    Then my contacts and calendar events appear in the client
+    And an edit attempted from the client is rejected by the server
+    And "git -C ~/proton-backup status --porcelain" still shows no changes
+
+  @manual
+  Scenario: The backup timer serves nothing
+    Given the proton-backup timer is enabled and has fired
+    When I run "ss -ltnp" during and after the run
+    Then no port is opened by proton-backup.service
+    And no Radicale process was started by it
