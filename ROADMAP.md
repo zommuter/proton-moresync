@@ -32,8 +32,10 @@ red Go test for it now would pin an interface nobody may implement until the gat
     (`lib-private-remote.sh`: a remote that cannot be proven private is treated as
     public, and a public remote's clones are not ours to rewrite). Deleting its
     checkpoint tags is an owner action, fleet-approved 2026-10-01.
-  - **Measured state (2026-10-24, this worktree)**: 14 tags under `refs/tags/relay-ckpt-*`
-    locally, 0 refs under `refs/relay/ckpt/`; both remotes carry the same 14
+  - **Measured state (re-measured by review 2026-10-24)**: 14 tags under
+    `refs/tags/relay-ckpt-*` locally; `refs/relay/ckpt/` holds 1 (the
+    `20261024-1816` handoff checkpoint) and GROWS by one per relay turn, so it is
+    not a fixed baseline; both remotes carry the same 14
     (`git ls-remote --tags <remote>` lists 28 lines each, annotated tags emitting a
     `^{}` line apiece). `origin` is `fievel:src/proton-moresync.git` (private);
     `github` is `git@github.com:Zommuter/proton-moresync.git` (public).
@@ -50,11 +52,19 @@ red Go test for it now would pin an interface nobody may implement until the gat
     never a checkpoint; the checkpoint history is still readable under
     `refs/relay/ckpt/` (relay readers handle both namespaces, so nothing breaks either
     way — this is describe/tag-listing hygiene, never a correctness fix).
-  - **Done-check**:
-    `git for-each-ref 'refs/tags/relay-ckpt-*' 'refs/tags/fable-ckpt-*'` prints nothing,
-    `git for-each-ref 'refs/relay/ckpt/*' | wc -l` prints 14, and
-    `git ls-remote --tags origin | grep -cE 'refs/tags/(relay|fable)-ckpt-'` and the same
-    for `github` both print 0 (grep exits 1 on no match, which is the pass).
+  - **Done-check** (reviewer-corrected 2026-10-24: the previous form asserted
+    `git for-each-ref 'refs/relay/ckpt/*' | wc -l` prints 14, a WHOLE-NAMESPACE
+    counter that every new relay checkpoint moves -- it was already 1-not-0 before the
+    migration ran, so it would have read red on a correct migration and green on a
+    partial one. Assert per NAME instead, id:1c4d):
+    1. BEFORE the apply, capture the name list:
+       `git for-each-ref --format='%(refname:strip=2)' 'refs/tags/relay-ckpt-*' 'refs/tags/fable-ckpt-*' > ~/ckpt-legacy-names` (14 lines).
+    2. After: `git for-each-ref 'refs/tags/relay-ckpt-*' 'refs/tags/fable-ckpt-*'`
+       prints nothing, and
+       `while read n; do git rev-parse --verify -q "refs/relay/ckpt/$n" >/dev/null || echo "MISSING $n"; done < ~/ckpt-legacy-names`
+       prints nothing (every one of the 14 names survived the move).
+    3. `git ls-remote --tags origin | grep -cE 'refs/tags/(relay|fable)-ckpt-'` and the
+       same for `github` both print 0 (grep exits 1 on no match, which is the pass).
 
 ## Regression coverage (no open item)
 

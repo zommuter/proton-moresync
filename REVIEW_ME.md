@@ -35,4 +35,18 @@ user 2026-06-13 (neutralize-but-keep; dot-only/whitespace-only UIDs collapse to
   rather the gate open by flipping an allow-list inside the test, say so — that is
   a different trade (quieter diff, easier to flip by accident).
 
+- [ ] **Should the Phase 3 write gate cover `cmd/spike` too?** (review 2026-10-24)
+  `writegate_test.go` scans only non-test `.go` files under `cmd/backup`
+  (`filepath.Join(repoRoot(t), "cmd", "backup")`, line 74). ARCHITECTURE.md's gate
+  prose is repo-wide -- "No write path is built until that harness is green" -- and
+  `cmd/spike` is 506 lines that hold the live authenticated session (`session.go`,
+  `captcha.go`), so a copy-pasted go-proton-api write example lands there unflagged.
+  Verified today: `grep -rnE '(Create|Update|Delete|Put|Patch|Post|Import|Upload)(Contact|Calendar|Event|Label)' --include='*.go' cmd/`
+  excluding tests matches nothing, so widening the scan would be green on arrival and
+  costs ~3 lines (walk `cmd/*/` instead of `cmd/backup`, keep the `scanned < 3`
+  fixture-sanity floor). The reason it is a question and not a reviewer fix: CLAUDE.md
+  records `cmd/spike` as "the original decrypt proof-of-concept, kept for reference; it
+  is not part of the shipped product", so you may intend the spike to stay free to
+  probe a write call. Say which, and it is a one-commit follow-up either way.
+
 - [ ] **86 persisting relay-doctor findings present (not re-boxed); revisit when convenient** -- updated 2026-10-24; ids: id:ddb9, id:95b7, id:2b9b, id:0eb9, id:0d9d, id:2b4b, id:daf6, id:ba95, id:8a76, id:1710, id:3801, id:cc88, id:6d7e, id:34b7, id:26ed, id:a46d, id:678e; 72 without an id; see them in full: `~/.claude/skills/relay/scripts/relay-doctor.sh "$(pwd)"` (review.md 4b, owner-ratified 2026-10-08, decision 33) <!-- relay-doctor-persisting -->
