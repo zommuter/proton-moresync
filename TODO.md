@@ -10,4 +10,6 @@
 
 - [ ] [INPUT - access] [INBOUND routed:b32c from dotclaude-skills 2026-10-01] Migrate 14 legacy checkpoint tags into refs/relay/ckpt and delete them on github. Commands + done-check: ROADMAP.md id:451b. <!-- id:451b -->
 
+- [ ] [INBOUND routed:adb5 from various 2026-11-10] **Prior-art check: roman-16/proton-cli.** The 2026-05-29 scoping scan missed it (MIT, Go; mail/calendar/contacts/drive/pass, calendar event create/update/delete, created 2026-04-14). Assess whether it could replace or simplify parts of the Proton client in cmd/backup, or serve as the Phase 3 write path (still build-gated on the rehearsal harness, id:e436). Source: ~/src/various/docs/meeting-notes/2026-11-10-1718-gapless-childcare-calendars.md <!-- id:6ee80a -->
+
 ## Done

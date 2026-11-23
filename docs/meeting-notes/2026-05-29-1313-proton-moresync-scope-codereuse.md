@@ -35,7 +35,7 @@ User refinement: standardize output so *generic* zkm-vcard / zkm-calendar plugin
 
 ## Decisions
 
-- **Scope = contacts + calendar only.** Mail (zkm), Drive (rclone), Pass (export) explicitly out of scope, referenced from a backup runbook. Core must not *preclude* a future 3rd E2E type but gets **no speculative abstraction** now. <!-- id:4438 not an action; scope statement -->
+- **Scope = contacts + calendar only.** Mail (zkm), Drive (rclone), Pass (export) explicitly out of scope, referenced from a backup runbook. Core must not *preclude* a future 3rd E2E type but gets **no speculative abstraction** now. <!-- id:fac2cb not an action; scope statement (formerly 4438) -->
 - **Phased, backup-first.** v1 = Phase 1 read-only backup. Phase 2 = read-only live-view. Phase 3 = two-way (north star), gated on a rehearsal round-trip against a throwaway test calendar/group; **contacts-write before calendar-write**. No conflict engine / DAV server built speculatively. *Out of scope for v1: anything that writes to Proton.*
 - **Core = standalone Go CLI** on **go-proton-api** + hydroxide's `protonmail` contact-decryption, gated by a spike. *Out of scope: pure-Python reimplementation of the Proton API.*
 - **Output contract = standards-compliant `.vcf` (RFC 6350) + `.ics` (RFC 5545)**, one object per file keyed by standard UID, git-versioned tree (`contacts/*.vcf`, `calendar/<cal>/*.ics`); **Proton-specifics (object ID, ciphertext, version) in out-of-band `.meta/<uid>.json` sidecar, never inline.** *Out of scope: Proton-coupled output formats.*
@@ -44,7 +44,7 @@ User refinement: standardize output so *generic* zkm-vcard / zkm-calendar plugin
 
 ## Action items
 
-- [ ] **Spike: prove end-to-end decrypt.** Go program on go-proton-api that authenticates (SRP + 2FA) and decrypts exactly **one contact** and **one calendar event**; record whether calendar key-unwrap is turnkey or needs hand-assembly. Gates the rest. Contract: a future test runs the spike against a live account and asserts a decrypted vCard + VEVENT are produced. <!-- id:4438 -->
+- [ ] **Spike: prove end-to-end decrypt.** Go program on go-proton-api that authenticates (SRP + 2FA) and decrypts exactly **one contact** and **one calendar event**; record whether calendar key-unwrap is turnkey or needs hand-assembly. Gates the rest. Contract: a future test runs the spike against a live account and asserts a decrypted vCard + VEVENT are produced. <!-- id:fac2cb (formerly 4438) -->
 - [ ] **Define the output contract.** Standard `.vcf` (RFC 6350) / `.ics` (RFC 5545), one object/file by UID; Proton-specifics in `.meta/<uid>.json` sidecar. Contract: a generic vCard/iCal parser reads the standard files with zero Proton-specific code; the sidecar carries object ID + ciphertext + version. <!-- id:d3bb -->
 - [ ] **Phase 1 build: full read-only backup.** Fetch + decrypt all contacts → `contacts/*.vcf`; all calendars/events → `calendar/<cal>/*.ics`; git-versioned tree + sidecars; crib hydroxide's `protonmail` package for contact decryption. Contract: re-run is idempotent and a wiped tree is fully reconstructable from the account. <!-- id:5416 -->
 - [ ] **Scheduling/trigger runner.** mbsync-hook pattern — script in repo, symlink into `.git/hooks` (or a systemd timer), output piped through `systemd-cat`. Contract: a scheduled run refreshes the tree and is journald-queryable. <!-- id:8af0 -->
