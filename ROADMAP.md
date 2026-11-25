@@ -68,7 +68,7 @@ on that document rather than a Go test.
     3. `git ls-remote --tags origin | grep -cE 'refs/tags/(relay|fable)-ckpt-'` and the
        same for `github` both print 0 (grep exits 1 on no match, which is the pass).
 
-- [ ] [HARD] Deep dive: fork Proton Mail Bridge for a local CalDAV/CardDAV passthrough? (inbound routed:adb5 side finding, item 5 of the proton-cli survey) <!-- id:cbfe36 -->
+- [x] [HARD] Deep dive: fork Proton Mail Bridge for a local CalDAV/CardDAV passthrough? (inbound routed:adb5 side finding, item 5 of the proton-cli survey) -- delivered 2026-11-25 by handoff C5: `docs/research/2026-11-25-bridge-fork-caldav-passthrough.md`, all four done-check clauses run and green. The RECOMMENDATION in it is a recommendation; the adoption call is the owner's and is not recorded as made. <!-- id:cbfe36 -->
   - **Why HARD**: the output is a judgment under a licence constraint (GPL-3.0 vs this
     repo's MIT), weighed against three existing MIT Go projects that may already do the
     job. No test can decide it, and getting it wrong means either a licence breach or

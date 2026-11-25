@@ -2,7 +2,7 @@
 
 ## Current
 
-- Relay: 3 open ROADMAP items <!-- lint-ok: relay ROADMAP summary line, not a work item --> <!-- id:2449 -->
+- Relay: 2 open ROADMAP items <!-- lint-ok: relay ROADMAP summary line, not a work item --> <!-- id:2449 -->
 
 - [ ] @owner-gated **QR-login / session-fork spike.** Parked: reopen trigger is a first external user. Plan and rationale in docs/meeting-notes/2026-06-05-1144-qr-login-session-fork.md; ROADMAP id:5cc5. <!-- id:96d7 -->
 
@@ -12,6 +12,6 @@
 
 - [ ] [INPUT - decision] [INBOUND routed:adb5 from various 2026-11-10] **Prior-art call: roman-16/proton-cli.** Survey: docs/research/2026-11-23-proton-cli-prior-art.md. Your call on its three recommendations -- keep our own client rather than shelling out; read its internal/service as the Phase 3 write reference (id:e436); leave the export-diff cross-check manual-only -- plus its QR sign-in claim (ChildClientID=Other), which contradicts the premise behind parked id:96d7. <!-- id:6ee80a -->
 
-- [ ] [HARD] **Deep dive: fork Proton Mail Bridge for a local CalDAV/CardDAV passthrough?** Licensing (GPL-3.0 Bridge vs this repo's MIT, separate repo or not), upstream rebase cost, sharing one login/session with mail, relation to the Phase 2 Radicale adapter and the build-gated Phase 3 write path (id:e436), and whether carbonate / proton-calendar-bridge / caloxide already do it. Spec: ROADMAP.md id:cbfe36. <!-- id:cbfe36 -->
+- [x] [HARD] **Deep dive: fork Proton Mail Bridge for a local CalDAV/CardDAV passthrough?** Licensing (GPL-3.0 Bridge vs this repo's MIT, separate repo or not), upstream rebase cost, sharing one login/session with mail, relation to the Phase 2 Radicale adapter and the build-gated Phase 3 write path (id:e436), and whether carbonate / proton-calendar-bridge / caloxide already do it. Spec: ROADMAP.md id:cbfe36. <!-- id:cbfe36 -->
 
 ## Done
