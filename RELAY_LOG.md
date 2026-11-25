@@ -123,3 +123,7 @@ integrate's tick step, and an un-ticked finished item would be re-dispatched nex
 against work already done.
 refactor: none needed -- C5 added one document and changed no code, which is what the
 fence in its own done-check asserts. [id:cbfe36,6ee80a]
+
+## 2026-11-25 10:22 -- handoff (claude-opus-5, fable-standin, relay-loop)
+
+handoff C1-C5: pointer v26->v28 + write-gate/prior-art docs drift fixed, both untagged TODO items settled (unpromoted-scan now 0 surface: 6ee80a -> [INPUT - decision], cbfe36 -> [HARD] promoted), C5 executed cbfe36 (Bridge-fork deep dive delivered, 4/4 done-check clauses green, no code change), 1 REVIEW_ME box [id:cbfe36,6ee80a]
