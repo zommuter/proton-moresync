@@ -49,4 +49,22 @@ user 2026-06-13 (neutralize-but-keep; dot-only/whitespace-only UIDs collapse to
   is not part of the shipped product", so you may intend the spike to stay free to
   probe a write call. Say which, and it is a one-commit follow-up either way.
 
+- [ ] **Is the Bridge-fork deep dive (id:cbfe36) worth a strong session, and is
+  `[HARD]` the right lane?** Handoff 2026-11-25 had to settle two untagged TODO
+  items and laned them differently. id:6ee80a was easy: its research already
+  landed (docs/research/2026-11-23-proton-cli-prior-art.md), so what is left is
+  your call and it became `[INPUT - decision]`. id:cbfe36 is the judgment one. I
+  read it as researchable TODAY -- licence reading, upstream-cost reading, and
+  three existing MIT Go projects to check -- so I promoted it as `[HARD]` with a
+  document deliverable rather than asking you a question you have no evidence
+  for yet. The cost of that call: a strong (Opus-tier) session gets spent on
+  licence and prior-art research for an option you may have no appetite for, and
+  the result is still only a recommendation you then have to rule on. If you
+  already know you will not fork GPL-3.0 Bridge code, say so and the item should
+  be parked instead -- that saves the whole session. Separately, the survey's QR
+  sign-in finding (proton-cli claims it works with `ChildClientID=Other`,
+  against the 2026-06-05 conclusion) is written into id:6ee80a as something for
+  you to rule on; I did NOT unpark id:96d7 on it, because its reopen trigger is
+  a first external user and that has not happened.
+
 - [ ] **86 persisting relay-doctor findings present (not re-boxed); revisit when convenient** -- updated 2026-10-24; ids: id:ddb9, id:95b7, id:2b9b, id:0eb9, id:0d9d, id:2b4b, id:daf6, id:ba95, id:8a76, id:1710, id:3801, id:cc88, id:6d7e, id:34b7, id:26ed, id:a46d, id:678e; 72 without an id; see them in full: `~/.claude/skills/relay/scripts/relay-doctor.sh "$(pwd)"` (review.md 4b, owner-ratified 2026-10-08, decision 33) <!-- relay-doctor-persisting -->
