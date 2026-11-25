@@ -52,6 +52,14 @@ helpers that need no Proton account, keyring, or network:
   is a separate directory
 - `make test` existence itself — `makefile_test.go` asserts the Makefile keeps a `test`
   target, so removing it fails the suite rather than silently removing CI
+- the Phase 3 write gate — `writegate_test.go` fails the suite if any non-test `.go` file
+  under `cmd/backup` calls a Proton contact/calendar mutation method (verb × Proton noun:
+  `Create|Update|Delete|Put|Patch|Post|Import|Upload` × `Contact|Calendar|Event|Label`).
+  It is a GREEN guard, not a red spec, and it mechanizes the prose gate below. Do NOT
+  delete it or widen its allow-list to make a write compile: the exit protocol is to delete
+  the file in the SAME commit that lands the rehearsal harness, so opening the gate is a
+  visible reviewed act. Its `scanned < 3` floor is fixture sanity — a scan that finds
+  almost no files is a broken scan, not a clean repo
 
 Network/crypto/keyring paths (`connect`, `unlockKeys`, `backupContacts`,
 `backupCalendars`, `secrets.go`) are NOT unit-tested — they require a live Proton
@@ -123,7 +131,8 @@ the `## Phasing` table in `ARCHITECTURE.md`, with its gate rationale; open work 
   implemented until the rehearsal harness of
   `docs/meeting-notes/2026-06-15-1707-phase3-rehearsal-harness.md` is green against a
   throwaway account. Do not add a write/PUT/PATCH call to Proton in any item that is not
-  explicitly that harness.
+  explicitly that harness. `cmd/backup/writegate_test.go` enforces this mechanically for
+  `cmd/backup`; `cmd/spike` is currently OUT of its scan.
 - Phase 2 serves the backup tree read-only; the serving step is a manual runbook action,
   never started by `proton-backup.service`.
 
@@ -151,11 +160,28 @@ the `## Phasing` table in `ARCHITECTURE.md`, with its gate rationale; open work 
 - Downstream corpus search tool — future `vcard` / `calendar` ingestion plugins will ingest this tree
 - Backup runbook: `docs/proton-backup-runbook.md` — references this project + mbsync + rclone for full Proton coverage
 
+## Prior art (read before reverse-engineering a Proton endpoint)
+
+`docs/research/2026-11-23-proton-cli-prior-art.md` surveys the third-party Proton clients
+that overlap this repo, with what each one does and does not give us. The durable facts:
+
+- `roman-16/proton-cli` (MIT, Go) has its own API client on `go-srp` + `gopenpgp/v3` and
+  drives calendar/contact create-update-delete through raw API calls — which
+  go-proton-api does NOT offer for calendar writes. All its code is under `internal/`, so
+  Go forbids importing it; reuse means copying code (MIT permits) or shelling out, and its
+  v3 crypto conflicts with this repo's v2 pin. It is the reference to read FIRST when the
+  Phase 3 write path opens.
+- CalDAV/CardDAV-serving prior art exists and is closer to Phase 2/3 than proton-cli is:
+  `develonrails/carbonate` (MIT, Go, on go-proton-api, writes), `Barben360/proton-calendar-bridge`
+  (MIT, Go), `WentTheFox/caloxide` (MIT).
+- The survey's recommendations are recommendations, not decisions; the open questions they
+  raise are tracked as ledger items, not here.
+
 ## Founding meeting
 
 `docs/meeting-notes/2026-05-29-1313-proton-moresync-scope-codereuse.md`
 
-## Relay contract <!-- relay-executor contract v26 -->
+## Relay contract <!-- relay-executor contract v28 -->
 
 This repo is managed by a reviewer/executor relay. Load `/relay executor` before
 working on any item, then follow its rules exactly.
