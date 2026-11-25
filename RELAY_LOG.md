@@ -100,3 +100,26 @@ handoff C1-C4: docs refreshed (contract pointer v6->v26, 2 unrecorded ARCHITECTU
 ## 2026-10-24 18:41 -- reviewer (claude-opus-5, fable-standin, relay-loop)
 
 review: handoff C1-C4 window verified clean (make test 23/23 green, 0 skips; BDD tier NOT RUN -- 10 @manual scenarios, no runner); gaming-scan/lint/cross-ledger clean, pointer v26 current; no closes in window; corrected id:451b's whole-namespace done-check (counted refs/relay/ckpt/*, already 1-not-0 before the migration) and boxed the write-gate's cmd/spike scope gap; routine_open=0 (both open items are owner lanes) [id:451b]
+
+## 2026-11-25 -- handoff (claude-opus-5, relay-loop)
+
+handoff C1-C5. C1: contract pointer v26 -> v28, plus two docs-drift fixes -- the
+mechanized Phase 3 write gate (`cmd/backup/writegate_test.go`) was undocumented in both
+CLAUDE.md and ARCHITECTURE.md, and the 2026-11-23 prior-art survey had no entry point
+from CLAUDE.md. C2: both untagged TODO items settled, so unpromoted-scan.sh reports 0
+surface rows -- id:6ee80a -> [INPUT - decision] (its research half already landed, the
+remainder is an owner call), id:cbfe36 -> [HARD], promoted into ROADMAP.md under the same
+token. C3: no red spec written, and the reason is on the record -- there are no [ROUTINE]
+items, the only code-shaped work left is behind the Phase 3 build gate, and the new item's
+deliverable is a document, so its done-check is structural per section plus a
+no-code-change fence. C4: no new BDD scenarios (no new user-facing surface); one REVIEW_ME
+box on the lane-triage judgment. C5: worked id:cbfe36 -- all four of its done-check
+clauses run green, 10 external sources read, no code or dependency touched.
+Friction: the C5 item is the one I specced myself minutes earlier, so the REVIEW_ME box
+asking whether it deserved a strong session is now answered by spending one; the box stays
+because the owner may want the opposite answer on the record. I also ticked id:cbfe36 in
+both ledgers myself rather than leaving it to the driver: a handoff verdict does not reach
+integrate's tick step, and an un-ticked finished item would be re-dispatched next round
+against work already done.
+refactor: none needed -- C5 added one document and changed no code, which is what the
+fence in its own done-check asserts. [id:cbfe36,6ee80a]

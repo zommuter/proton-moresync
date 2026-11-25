@@ -184,3 +184,19 @@ modify-only scope fence (create/delete out) are specified in
 `docs/meeting-notes/2026-06-15-1707-phase3-rehearsal-harness.md` (id:56c9). No write
 path is built until that harness is green against a disposable account; reopen trigger =
 a throwaway test account exists and Phase 3 write-back is wanted.
+
+**Gate enforcement: a test, not prose (handoff 2026-10-24).** `cmd/backup/writegate_test.go`
+fails the suite when any non-test `.go` file under `cmd/backup` calls a Proton
+contact/calendar mutation method, so the gate above cannot be crossed by an executor who
+never read this file. The detector is keyed on verb AND Proton domain noun because a
+verb-only pattern flags `os.Create` and the keyring's `Delete`, and a guard that fires on
+innocent code gets deleted rather than obeyed; the cost of that choice is that a write
+method named outside the noun family slips through. The exit protocol is to DELETE the test
+file in the same commit that lands the rehearsal harness.
+
+**Rejected.** (a) Leaving the gate as prose only — it had already been prose for months
+while nothing checked it. (b) Opening the gate by flipping an allow-list inside the test
+rather than deleting the file — a quieter diff, which is precisely the problem: the gate
+exists to make a write path a visible, reviewed act. (c) Scanning the whole repo today —
+`cmd/spike` is the decrypt proof-of-concept rather than shipped product, so whether it is
+in scope is an owner question, open in `REVIEW_ME.md`.

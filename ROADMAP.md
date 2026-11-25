@@ -9,11 +9,13 @@ Tests live in `cmd/backup/*_test.go` (package `main`). Run with `make test`
 committed (C3) — an executor is done when its item's tests go green plus a refactor
 pass, nothing else.
 
-There are currently NO `[ROUTINE]` items, so there is no C3 red spec to write: every
-open item below is on an owner lane (`[INPUT - …]`), and the only code-shaped work the
-repo has left -- the Phase 3 write path -- is build-gated behind a throwaway test
-account (ARCHITECTURE.md "Gate spec"; TODO id:e436, parked `@owner-gated`). Writing a
-red Go test for it now would pin an interface nobody may implement until the gate opens.
+There are currently NO `[ROUTINE]` items, so there is no C3 Go red spec to write: the
+code-shaped work the repo has left -- the Phase 3 write path -- is build-gated behind a
+throwaway test account (ARCHITECTURE.md "Gate spec"; TODO id:e436, parked
+`@owner-gated`), and writing a red Go test for it now would pin an interface nobody may
+implement until the gate opens. The one non-owner item below (id:cbfe36) is a `[HARD]`
+research spike whose deliverable is a document, so its done-check is a structural check
+on that document rather than a Go test.
 
 ## Items
 
@@ -65,6 +67,61 @@ red Go test for it now would pin an interface nobody may implement until the gat
        prints nothing (every one of the 14 names survived the move).
     3. `git ls-remote --tags origin | grep -cE 'refs/tags/(relay|fable)-ckpt-'` and the
        same for `github` both print 0 (grep exits 1 on no match, which is the pass).
+
+- [x] [HARD] Deep dive: fork Proton Mail Bridge for a local CalDAV/CardDAV passthrough? (inbound routed:adb5 side finding, item 5 of the proton-cli survey) -- delivered 2026-11-25 by handoff C5: `docs/research/2026-11-25-bridge-fork-caldav-passthrough.md`, all four done-check clauses run and green. The RECOMMENDATION in it is a recommendation; the adoption call is the owner's and is not recorded as made. <!-- id:cbfe36 -->
+  - **Why HARD**: the output is a judgment under a licence constraint (GPL-3.0 vs this
+    repo's MIT), weighed against three existing MIT Go projects that may already do the
+    job. No test can decide it, and getting it wrong means either a licence breach or
+    rebuilding something that already exists.
+  - **Deliverable**: ONE document,
+    `docs/research/<YYYY-MM-DD>-bridge-fork-caldav-passthrough.md`, with these six
+    `##` headings, each answering its question from cited evidence (a URL, a file path in
+    a named repo, or a `go.mod` line) -- not from recollection:
+    1. `## Licensing` -- GPL-3.0 (Proton Mail Bridge) vs MIT here. Does serving CalDAV
+       from forked Bridge code force GPL on the derivative, does it have to live in a
+       separate repo, and what happens to this repo's MIT licence either way.
+    2. `## Upstream rebase cost` -- Bridge's release cadence and how large the touch
+       surface of a CalDAV/CardDAV passthrough actually is, with the files named.
+    3. `## Session sharing with mail` -- whether one Proton login/session can serve mail
+       and DAV at once, and what that does to this repo's keyring story
+       (`cmd/backup/secrets.go`, service `proton-moresync`).
+    4. `## Relation to Phase 2 and the Phase 3 gate` -- a passthrough that serves writes
+       IS a write path, so state explicitly whether the option is reachable before the
+       rehearsal harness (ARCHITECTURE.md "Gate spec", TODO id:e436) and whether it would
+       bypass `cmd/backup/writegate_test.go`.
+    5. `## Existing MIT Go prior art` -- `develonrails/carbonate`,
+       `Barben360/proton-calendar-bridge`, `WentTheFox/caloxide`: for each, what it
+       serves, whether it writes, which Proton client library it uses, and whether it
+       already covers the use case. Evidence from each repo, not from the summary in
+       `docs/research/2026-11-23-proton-cli-prior-art.md`.
+    6. `## Recommendation (not a decision)` -- ranked options, each with its weaknesses
+       stated. Adoption is the owner's call; this item neither adopts nor forks.
+  - **Acceptance**: that document exists with all six sections, each carrying substantive
+    body text and at least one citation; and the repo's code and dependencies are
+    UNCHANGED by this item (no fork, no vendoring, no `go.mod` edit, no new sub-command).
+    `make test` still green.
+  - **Done-check** (run from the repo root; each clause can go red on its own):
+    1. `f=$(ls docs/research/*-bridge-fork-caldav-passthrough.md)` names exactly one file.
+    2. All six sections present and substantive:
+       `awk '/^## /{if(h!="")printf "%s\t%d\t%d\n",h,n,c; h=$0; n=0; c=0; next} h!=""{if(NF)n++; if($0 ~ /https?:\/\/|\.go|\.md|go\.mod/)c++} END{if(h!="")printf "%s\t%d\t%d\n",h,n,c}' "$f"`
+       prints 6 rows whose headings match Licensing / Upstream rebase cost / Session
+       sharing / Relation to Phase 2 / Existing MIT Go prior art / Recommendation, and
+       every row has body-lines >= 3 and citations >= 1. A missing, stub, or
+       citation-free section fails here by name.
+    3. `git diff --stat "$(git merge-base HEAD main)"..HEAD -- '*.go' go.mod go.sum` prints
+       nothing (the no-code-change fence).
+    4. `make test` exits 0.
+  - **Residual NOT covered by the done-check, deliberately**: whether each answer is
+    CORRECT. A heading-and-citation check proves the questions were addressed with
+    sources, never that the licence reasoning is sound. That judgment is the reviewer's at
+    audit and the owner's at adoption; the item is closed on the document existing and
+    holding up to review, and the recommendation stays a recommendation until the owner
+    rules on it.
+  - **Context**: `docs/research/2026-11-23-proton-cli-prior-art.md` item 5 is the lead,
+    and CLAUDE.md's "Prior art" section the durable summary. The Phase 2 decision it must
+    be weighed against is ARCHITECTURE.md "Phase 2 serving: a SEPARATE Radicale collection
+    root (id:6aad)". Do not open a Proton write call anywhere in `cmd/` while answering
+    this: the gate above and `writegate_test.go` both still bind.
 
 ## Regression coverage (no open item)
 
