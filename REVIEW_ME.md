@@ -66,5 +66,26 @@ user 2026-06-13 (neutralize-but-keep; dot-only/whitespace-only UIDs collapse to
   against the 2026-06-05 conclusion) is written into id:6ee80a as something for
   you to rule on; I did NOT unpark id:96d7 on it, because its reopen trigger is
   a first external user and that has not happened.
+  **Reviewer note 2026-12-03:** the "say so and the item should be parked instead -- that
+  saves the whole session" half is now moot -- the session was already spent inside the
+  same handoff (C5), and this review verified the deliverable green: all four done-check
+  clauses re-run, clause 2's per-section citation check demonstrated red on a mutated
+  copy, no `.go` / `go.mod` change in the window, `make test` 46/46 with 0 skips, and
+  every repo-internal citation in the document spot-checked (go.mod pins, MIT `LICENSE`,
+  2,292 lines under `cmd/`, the 9101 retry, the `writegate_test.go` scope line, the
+  ARCHITECTURE.md gate prose). What is still live here is only the lane judgment for the
+  record. The adoption ruling the document asks for now has its own item, id:88b5b2, so
+  the recommendation cannot quietly become a decision or evaporate.
+
+- [ ] **TODO.md grammar findings on the two items added this window** (review 2026-12-03,
+  relay-doctor 4b: 4 new, all of this class). I resolved the open one without guessing
+  intent: id:6ee80a's 405-char title restated the survey's own three recommendations, so
+  it now points at `docs/research/2026-11-23-proton-cli-prior-art.md` "## Assessment"
+  instead (the source, which cannot drift from itself) -- the question you are being
+  asked is unchanged, only the restatement is gone. The other two findings sit on
+  id:cbfe36's now-closed `[x]` line and clear themselves when the archive pass moves it,
+  so I did not rewrite a closed item's text. Worth knowing either way: this repo's
+  grammar ratchet is INERT (no `grammar-baseline.txt`, persisting id:ddb9), so every
+  grammar finding here reports unratcheted and none of them can go red on a regression.
 
 - [ ] **188 persisting relay-doctor findings present (not re-boxed); revisit when convenient** -- updated 2026-12-03; ids: id:5cc5, id:ddb9, id:2d17, id:96d7, id:d407, id:56c9, id:6aad, id:e436, id:451b, id:ba95, id:6065, id:9298, id:1eca, id:2e1f, id:ff9f, id:6d47, id:ee573c, id:7739d6, id:d67f, id:726d, id:1c35, id:4194f5, id:a7652e, id:62bb, id:eadb, id:0a0b, id:d14465, id:3f7e, id:5761, id:4ae4f3, id:cba1, id:3519bd, id:de8d, id:1581b5, id:4f21, id:14c1, id:678e, id:ceaa8a, id:2c88, id:04d6; 98 without an id; see them in full: `~/.claude/skills/relay/scripts/relay-doctor.sh "$(pwd)"` (review.md 4b, owner-ratified 2026-10-08, decision 33) <!-- relay-doctor-persisting -->

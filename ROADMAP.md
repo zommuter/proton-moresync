@@ -13,9 +13,11 @@ There are currently NO `[ROUTINE]` items, so there is no C3 Go red spec to write
 code-shaped work the repo has left -- the Phase 3 write path -- is build-gated behind a
 throwaway test account (ARCHITECTURE.md "Gate spec"; TODO id:e436, parked
 `@owner-gated`), and writing a red Go test for it now would pin an interface nobody may
-implement until the gate opens. The one non-owner item below (id:cbfe36) is a `[HARD]`
-research spike whose deliverable is a document, so its done-check is a structural check
-on that document rather than a Go test.
+implement until the gate opens. Both items below are on owner lanes (`[INPUT - …]`).
+The last non-owner item, the `[HARD]` Bridge-fork research spike id:cbfe36, closed
+2026-11-25 and is in `ROADMAP.archive.md`; review 2026-12-03 verified it green. Its
+document's recommendation is NOT a decision -- the adoption ruling it asks for is tracked
+as TODO id:88b5b2, an `[INPUT - decision]` item, not executor work.
 
 ## Items
 
