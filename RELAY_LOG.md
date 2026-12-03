@@ -127,3 +127,7 @@ fence in its own done-check asserts. [id:cbfe36,6ee80a]
 ## 2026-11-25 10:22 -- handoff (claude-opus-5, fable-standin, relay-loop)
 
 handoff C1-C5: pointer v26->v28 + write-gate/prior-art docs drift fixed, both untagged TODO items settled (unpromoted-scan now 0 surface: 6ee80a -> [INPUT - decision], cbfe36 -> [HARD] promoted), C5 executed cbfe36 (Bridge-fork deep dive delivered, 4/4 done-check clauses green, no code change), 1 REVIEW_ME box [id:cbfe36,6ee80a]
+
+## 2026-12-03 16:58 -- reviewer (claude-opus-5, fable-standin, relay-loop)
+
+review: id:cbfe36 Bridge-fork deep dive verified genuinely green (4/4 done-check clauses re-run, clause 2's per-section citation check DEMONSTRATED red on a mutated copy, no .go/go.mod change in window, make test 46/46 + make build green, every repo-internal citation spot-checked); gaming-scan/lint/cross-ledger/orphan-scan clean, no reopens; BDD tier NOT RUN (10 @manual scenarios, no runner, needs live account); contract pointer refreshed v28->v29 and its body de-skilled; id:6ee80a's 405-char title now points at the survey's own ## Assessment; new TODO id:88b5b2 [INPUT - decision] carries the Bridge-fork adoption ruling so a recommendation cannot become a decision; relay-doctor 4 new (all TODO-grammar, ratchet INERT id:ddb9) / 188 persisting; routine_open=0 (both open ROADMAP items are owner lanes) [id:cbfe36,6ee80a,88b5b2] [id:cbfe36,6ee80a,88b5b2]
